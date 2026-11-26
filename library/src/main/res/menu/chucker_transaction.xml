@@ -15,6 +15,10 @@
         android:visible="false"
         app:showAsAction="ifRoom">
     </item>
+    <!-- Fork: direct clipboard actions, separate from the original share chooser. -->
+    <item android:id="@+id/copy_curl" android:title="@string/chucker_copy_curl" app:showAsAction="never" />
+    <item android:id="@+id/copy_response" android:title="@string/chucker_copy_response_result" app:showAsAction="never" />
+    <item android:id="@+id/copy_curl_response" android:title="@string/chucker_copy_curl_response" app:showAsAction="never" />
     <item
         android:icon="@drawable/chucker_ic_share_white"
         android:title="@string/chucker_share"

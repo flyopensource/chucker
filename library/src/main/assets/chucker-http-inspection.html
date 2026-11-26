@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chucker HTTP 抓包</title>
+<style>
+:root{font:14px system-ui,sans-serif;color:#17263d;background:#f3f6fa;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}header{padding:22px 28px;background:#fff;border-bottom:1px solid #dce3ed;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+h1{font-size:21px;margin:0}header p{margin:6px 0 0;color:#63718a;font-size:13px}.tools{margin-left:auto;display:flex;align-items:center;gap:14px}
+button,input{font:inherit}button{cursor:pointer;border:1px solid #c6d2e1;border-radius:7px;background:white;padding:9px 14px;color:inherit}button:hover{background:#edf3ff}button:disabled{opacity:.45;cursor:default}
+.primary{background:#235bce;border-color:#235bce;color:white}.primary:hover{background:#194cac}#notice{min-height:40px;padding:12px 28px;color:#52627a}
+main{display:grid;grid-template-columns:minmax(300px,36%) 1fr;gap:18px;padding:0 24px 24px}.panel{background:#fff;border:1px solid #dce3ed;border-radius:10px;overflow:hidden}
+.list-head{padding:16px;border-bottom:1px solid #e6ebf2}#filter{width:100%;padding:10px;border:1px solid #c6d2e1;border-radius:6px}#count{font-size:12px;color:#63718a;margin:10px 0 0}
+#list{max-height:calc(100vh - 260px);overflow:auto;min-height:200px}.row{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid #edf0f5;padding:15px 16px}.row.active{background:#edf3ff;box-shadow:inset 3px 0 #235bce}
+.row-top{display:flex;gap:8px;align-items:center;font-size:12px}.method{font-weight:700;color:#235bce}.code{background:#e5f3eb;color:#267347;padding:2px 7px;border-radius:4px}.code.error{background:#ffe9e9;color:#ad3232}.code.pending{background:#fff3dd;color:#906319}.elapsed{margin-left:auto;color:#768299}
+.url{display:block;overflow-wrap:anywhere;margin-top:8px;line-height:1.5}.date{display:block;font-size:11px;color:#768299;margin-top:7px}
+.detail-head{padding:18px;border-bottom:1px solid #e6ebf2}h2{font-size:16px;margin:0;overflow-wrap:anywhere}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}#empty{padding:55px 24px;text-align:center;color:#768299}
+.payload{padding:0 18px 18px}h3{font-size:13px;margin:20px 0 9px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fc;border:1px solid #e6ebf2;border-radius:7px;padding:15px;font:12px/1.65 ui-monospace,monospace;max-height:48vh;overflow:auto;margin:0}#copy-notice{font-size:12px;margin:10px 0 0;color:#63718a}
+.hint{padding:28px 16px;color:#768299;text-align:center}@media(max-width:800px){header{padding:18px}.tools{margin-left:0}main{grid-template-columns:1fr;padding:0 12px 18px}#list{max-height:300px}#notice{padding:12px 18px}}
+</style>
+<header>
+  <div><h1>Chucker HTTP 抓包</h1><p>查看设备已捕获的请求和响应 · 关闭 App 抓包开关后停止服务</p></div>
+  <div class="tools"><label><input id="auto" type="checkbox"> 每 5 秒刷新</label><button class="primary" id="refresh">刷新记录</button></div>
+</header>
+<div id="notice" role="status" aria-live="polite">正在读取抓包记录…</div>
+<main>
+  <section class="panel"><div class="list-head"><input id="filter" aria-label="搜索接口" placeholder="搜索 URL、请求方法、状态码"><p id="count"></p></div><div id="list"></div></section>
+  <section class="panel">
+    <div class="detail-head"><h2 id="title">请求详情</h2><div class="actions"><button id="copy-curl" disabled>复制 cURL</button><button id="copy-response" disabled>复制响应结果</button><button id="copy-all" class="primary" disabled>复制 cURL＋响应结果</button></div><p id="copy-notice" role="status" aria-live="polite"></p></div>
+    <div id="empty">选择左侧请求，查看并复制这次抓包的结果</div>
+    <div id="detail" class="payload" hidden><h3>请求 cURL</h3><pre id="curl"></pre><h3>响应结果</h3><pre id="response"></pre></div>
+  </section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let records=[],selected=null,loading=false,total=0;
+function renderList(){
+  const query=el('filter').value.toLowerCase();
+  const visible=records.filter(r=>(r.method+' '+r.url+' '+r.status).toLowerCase().includes(query));
+  el('count').textContent=`显示 ${visible.length} 条 · 最近 ${records.length} 条 / 共 ${total} 条`;
+  el('list').replaceChildren();
+  if(!visible.length){const hint=document.createElement('div');hint.className='hint';hint.textContent=records.length?'没有匹配的请求':'暂无抓包记录，请在设备上操作以产生接口请求';el('list').append(hint);}
+  for(const record of visible){
+    const row=document.createElement('button');row.className='row'+(selected===record?' active':'');
+    const top=document.createElement('span');top.className='row-top';
+    const method=document.createElement('span');method.className='method';method.textContent=record.method;
+    const code=document.createElement('span');code.className='code'+(record.status>=400?' error':record.status===0?' pending':'');code.textContent=record.status||'等待响应';
+    const elapsed=document.createElement('span');elapsed.className='elapsed';elapsed.textContent=record.time+' ms';top.append(method,code,elapsed);
+    const url=document.createElement('span');url.className='url';url.textContent=record.url;
+    const date=document.createElement('span');date.className='date';date.textContent=record.started;
+    row.append(top,url,date);row.onclick=()=>select(record);el('list').append(row);
+  }
+}
+function select(record){
+  selected=record;el('empty').hidden=true;el('detail').hidden=false;
+  el('title').textContent=record.method+' '+record.url;
+  el('curl').textContent=record.curl||'请求正文未记录或不支持文本重放，无法生成完整 cURL';
+  el('response').textContent=record.response;
+  el('copy-curl').disabled=el('copy-all').disabled=!record.curl;
+  el('copy-response').disabled=typeof record.response!=='string';
+  el('copy-notice').textContent=(record.curlError?record.curlError+'。':'')+'所选请求为本次读取的快照；刷新列表后可重新选择查看最新结果。';
+  renderList();
+}
+async function refresh(){
+  if(loading)return;loading=true;el('refresh').disabled=true;
+  try{
+    const response=await fetch('/api/records',{cache:'no-store'});
+    if(!response.ok)throw new Error('读取失败（HTTP '+response.status+'）');
+    const data=await response.json();records=data.records;total=data.total;renderList();
+    el('notice').textContent='已更新 '+new Date().toLocaleTimeString()+' · 点击请求查看快照';
+  }catch(error){el('notice').textContent=error.message+'，请确认设备仍在同一局域网且已开启抓包。';}
+  finally{loading=false;el('refresh').disabled=false;}
+}
+async function copy(text){
+  try{
+    let done=false;
+    if(navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(text);done=true;}catch(_){}}
+    if(!done){
+      const field=document.createElement('textarea');field.value=text;field.style.position='fixed';field.style.left='-10000px';document.body.append(field);field.focus();field.select();
+      try{done=document.execCommand('copy');}finally{field.remove();}
+    }
+    el('copy-notice').textContent=done?'已复制到剪贴板':'复制未成功，请选中文本手动复制。';
+  }catch(_){el('copy-notice').textContent='复制未成功，请选中文本手动复制。';}
+}
+el('filter').oninput=renderList;el('refresh').onclick=refresh;
+el('copy-curl').onclick=()=>{if(selected&&selected.curl)copy(selected.curl);};
+el('copy-response').onclick=()=>{if(selected&&typeof selected.response==='string')copy(selected.response);};
+el('copy-all').onclick=()=>{if(selected&&selected.curl)copy(selected.curl+'\n\n---------- RESPONSE ----------\n'+selected.response);};
+setInterval(()=>{if(el('auto').checked&&!document.hidden)refresh();},5000);
+refresh();
+</script>
+</html>

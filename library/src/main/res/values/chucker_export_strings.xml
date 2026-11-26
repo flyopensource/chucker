@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: clipboard and safe export messages. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="chucker_copy_curl">Copy cURL</string>
+    <string name="chucker_copy_response_result">Copy response</string>
+    <string name="chucker_copy_curl_response">Copy cURL + response</string>
+    <string name="chucker_export_copied">Copied to clipboard</string>
+    <string name="chucker_curl_invalid_request">cURL unavailable: invalid request URL or method</string>
+    <string name="chucker_curl_compressed_request">cURL unavailable: compressed request body cannot be reconstructed</string>
+    <string name="chucker_curl_body_incomplete">cURL unavailable: request body was omitted, truncated or cannot be reconstructed</string>
+    <string name="chucker_curl_legacy_body">cURL unavailable: completeness of this older request body is unknown</string>
+    <string name="chucker_export_no_response">[No response received]</string>
+    <string name="chucker_export_body_missing">[Response body not captured as text]</string>
+    <string name="chucker_export_body_truncated">[Response body is truncated or was not fully consumed]</string>
+    <string name="chucker_export_body_unknown">[Completeness of this older response body is unknown]</string>
+</resources>

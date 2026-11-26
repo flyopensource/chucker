@@ -8,6 +8,8 @@
         </intent>
     </queries>
 
+    <!-- Fork: required only by the operational artifact for the opt-in LAN viewer. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>

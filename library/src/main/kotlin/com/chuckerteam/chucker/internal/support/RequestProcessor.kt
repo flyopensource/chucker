@@ -9,6 +9,7 @@ import okhttp3.Request
 import okio.Buffer
 import okio.ByteString
 import okio.IOException
+import okio.buffer
 
 internal class RequestProcessor(
     private val context: Context,
@@ -50,7 +51,11 @@ internal class RequestProcessor(
         request: Request,
         transaction: HttpTransaction,
     ) {
-        val body = request.body ?: return
+        val body =
+            request.body ?: run {
+                transaction.requestBodyTruncated = false
+                return
+            }
         if (body.isOneShot()) {
             Logger.info("Skipping one shot request body")
             return
@@ -67,14 +72,19 @@ internal class RequestProcessor(
                 Logger.error("Failed to read request payload", e)
                 return
             }
-        val limitingSource = LimitingSource(requestSource.uncompress(request.headers), maxContentLength)
-
-        val contentBuffer = Buffer().apply { limitingSource.use { writeAll(it) } }
-
-        val decodedContent = decodePayload(request, contentBuffer.readByteString())
+        // Fork: read one extra byte to distinguish an exact-length body from truncation.
+        val limit = maxContentLength.coerceIn(0L, Long.MAX_VALUE - 1)
+        val contentBuffer = Buffer()
+        requestSource.uncompress(request.headers).buffer().use { source ->
+            while (contentBuffer.size <= limit) {
+                if (source.read(contentBuffer, minOf(READ_BUFFER_SIZE, limit - contentBuffer.size + 1)) == -1L) break
+            }
+        }
+        transaction.requestBodyTruncated = contentBuffer.size > limit
+        val decodedContent = decodePayload(request, contentBuffer.readByteString(minOf(contentBuffer.size, limit)))
         transaction.requestBody = decodedContent
         transaction.isRequestBodyEncoded = decodedContent == null
-        if (decodedContent != null && limitingSource.isThresholdReached) {
+        if (decodedContent != null && transaction.requestBodyTruncated == true) {
             transaction.requestBody += context.getString(R.string.chucker_body_content_truncated)
         }
     }
@@ -93,6 +103,10 @@ internal class RequestProcessor(
                 null
             }
         }.firstOrNull()
+
+    private companion object {
+        const val READ_BUFFER_SIZE = 8192L
+    }
 
     private fun isGraphQLRequest(
         graphQLOperationName: String?,

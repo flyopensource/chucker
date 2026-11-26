@@ -51,6 +51,9 @@ internal class HttpTransaction(
     @ColumnInfo(name = "requestHeadersSize") var requestHeadersSize: Long?,
     @ColumnInfo(name = "requestBody") var requestBody: String?,
     @ColumnInfo(name = "isRequestBodyEncoded") var isRequestBodyEncoded: Boolean = false,
+    // Fork: null means a legacy record or a request body that was not captured.
+    @ColumnInfo(name = "requestBodyTruncated") var requestBodyTruncated: Boolean? = null,
+    @ColumnInfo(name = "responseBodyTruncated") var responseBodyTruncated: Boolean? = null,
     @ColumnInfo(name = "responseCode") var responseCode: Int?,
     @ColumnInfo(name = "responseMessage") var responseMessage: String?,
     @ColumnInfo(name = "error") var error: String?,
@@ -319,6 +322,8 @@ internal class HttpTransaction(
             (requestHeaders == other.requestHeaders) &&
             (requestHeadersSize == other.requestHeadersSize) &&
             (requestBody == other.requestBody) &&
+            (requestBodyTruncated == other.requestBodyTruncated) &&
+            (responseBodyTruncated == other.responseBodyTruncated) &&
             (isRequestBodyEncoded == other.isRequestBodyEncoded) &&
             (responseCode == other.responseCode) &&
             (responseMessage == other.responseMessage) &&

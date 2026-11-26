@@ -1,3 +1,4 @@
+// Fork: clipboard export and opt-in LAN viewer changes.
 package com.chuckerteam.chucker.api
 
 import android.content.Context
@@ -9,6 +10,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.content.getSystemService
 import com.chuckerteam.chucker.R
+import com.chuckerteam.chucker.internal.support.LanWebServer
 import com.chuckerteam.chucker.internal.support.Logger
 import com.chuckerteam.chucker.internal.support.NotificationHelper
 import com.chuckerteam.chucker.internal.ui.MainActivity
@@ -17,6 +19,22 @@ import com.chuckerteam.chucker.internal.ui.MainActivity
  * Chucker methods and utilities to interact with the library.
  */
 public object Chucker {
+    /** Start the LAN viewer explicitly. Call only while capture is enabled. No background service is created. */
+    @JvmStatic
+    @JvmOverloads
+    public fun startWebServer(
+        context: Context,
+        port: Int = 8081,
+    ): Boolean = LanWebServer.start(context, port)
+
+    /** Close the listening socket without deleting captured transactions. */
+    @JvmStatic
+    public fun stopWebServer(): Unit = LanWebServer.stop()
+
+    /** Read listening state, LAN URLs, or the last startup error. */
+    @JvmStatic
+    public fun webServerStatus(): WebServerStatus = LanWebServer.status()
+
     private const val SHORTCUT_ID = "chuckerShortcutId"
 
     /**

@@ -97,6 +97,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.kotlinx.coroutines.android)
+    // Fork: small, process-scoped LAN viewer; no Android Service.
+    implementation(libs.nanohttpd)
     implementation(libs.gson)
     implementation(libs.dec)
 

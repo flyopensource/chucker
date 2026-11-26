@@ -1,3 +1,4 @@
+// Fork: clipboard export and opt-in LAN viewer changes.
 package com.chuckerteam.chucker.internal.data.repository
 
 import androidx.lifecycle.LiveData
@@ -27,6 +28,8 @@ internal interface HttpTransactionRepository {
     ): LiveData<List<HttpTransactionTuple>>
 
     fun getTransaction(transactionId: Long): LiveData<HttpTransaction?>
+
+    fun getRecentTransactions(limit: Int): Pair<Long, List<HttpTransaction>>
 
     suspend fun getAllTransactions(): List<HttpTransaction>
 

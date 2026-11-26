@@ -1,5 +1,7 @@
 package com.chuckerteam.chucker.internal.ui.transaction
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -22,8 +24,12 @@ import com.chuckerteam.chucker.internal.support.Sharable
 import com.chuckerteam.chucker.internal.support.TransactionCurlCommandSharable
 import com.chuckerteam.chucker.internal.support.TransactionDetailsHarSharable
 import com.chuckerteam.chucker.internal.support.TransactionDetailsSharable
+import com.chuckerteam.chucker.internal.support.curlUnavailableReason
 import com.chuckerteam.chucker.internal.support.shareAsFile
 import com.chuckerteam.chucker.internal.support.shareAsUtf8Text
+import com.chuckerteam.chucker.internal.support.toCurlAndResponse
+import com.chuckerteam.chucker.internal.support.toCurlCommand
+import com.chuckerteam.chucker.internal.support.toResponseText
 import com.chuckerteam.chucker.internal.ui.BaseChuckerActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -111,10 +117,8 @@ internal class TransactionActivity : BaseChuckerActivity() {
                     val encodeUrls = viewModel.encodeUrl.value!!
                     TransactionDetailsSharable(transaction, encodeUrls)
                 }
-            R.id.share_curl ->
-                shareTransactionAsText { transaction ->
-                    TransactionCurlCommandSharable(transaction)
-                }
+            R.id.copy_curl, R.id.copy_response, R.id.copy_curl_response -> copyTransaction(item.itemId)
+            R.id.share_curl -> shareCurl()
             R.id.share_file ->
                 shareTransactionAsFile(EXPORT_TXT_FILE_NAME) { transaction ->
                     val encodeUrls = viewModel.encodeUrl.value!!
@@ -132,6 +136,47 @@ internal class TransactionActivity : BaseChuckerActivity() {
                 }
             else -> super.onOptionsItemSelected(item)
         }
+
+    // Fork: keep the original chooser, but prevent sharing an incomplete replay command.
+    private fun shareCurl(): Boolean {
+        val transaction = viewModel.transaction.value
+        if (transaction == null) {
+            showToast(getString(R.string.chucker_request_not_ready))
+            return true
+        }
+        val reason = transaction.curlUnavailableReason(this)
+        if (reason != null) {
+            showToast(reason)
+            return true
+        }
+        return shareTransactionAsText { TransactionCurlCommandSharable(it) }
+    }
+
+    private fun copyTransaction(action: Int): Boolean {
+        val transaction = viewModel.transaction.value
+        if (transaction == null) {
+            showToast(getString(R.string.chucker_request_not_ready))
+            return true
+        }
+        lifecycleScope.launch {
+            val text =
+                withContext(Dispatchers.Default) {
+                    when (action) {
+                        R.id.copy_response -> transaction.toResponseText(this@TransactionActivity)
+                        R.id.copy_curl_response -> transaction.toCurlAndResponse(this@TransactionActivity)
+                        else -> transaction.toCurlCommand(this@TransactionActivity)
+                    }
+                }
+            if (text == null) {
+                showToast(transaction.curlUnavailableReason(this@TransactionActivity).orEmpty())
+            } else {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.chucker_name), text))
+                showToast(getString(R.string.chucker_export_copied))
+            }
+        }
+        return true
+    }
 
     private fun shareTransactionAsText(block: (HttpTransaction) -> Sharable): Boolean {
         val transaction = viewModel.transaction.value

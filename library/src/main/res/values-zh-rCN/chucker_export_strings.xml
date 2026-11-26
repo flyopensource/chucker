@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fork: clipboard and safe export messages. -->
+<resources>
+    <string name="chucker_copy_curl">复制 cURL</string>
+    <string name="chucker_copy_response_result">复制响应结果</string>
+    <string name="chucker_copy_curl_response">复制 cURL＋响应结果</string>
+    <string name="chucker_export_copied">已复制到剪贴板</string>
+    <string name="chucker_curl_invalid_request">无法导出 cURL：请求地址或方法无效</string>
+    <string name="chucker_curl_compressed_request">无法导出 cURL：压缩请求正文无法可靠重建</string>
+    <string name="chucker_curl_body_incomplete">无法导出 cURL：请求正文未完整采集或无法可靠重建</string>
+    <string name="chucker_curl_legacy_body">无法导出 cURL：旧记录的请求正文完整性未知</string>
+    <string name="chucker_export_no_response">[尚未收到响应]</string>
+    <string name="chucker_export_body_missing">[响应正文未采集为文本]</string>
+    <string name="chucker_export_body_truncated">[响应正文已截断或未完整读取]</string>
+    <string name="chucker_export_body_unknown">[旧记录的响应正文完整性未知]</string>
+</resources>

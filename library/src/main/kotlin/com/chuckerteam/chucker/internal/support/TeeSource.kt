@@ -1,3 +1,4 @@
+// Fork: clipboard export and opt-in LAN viewer changes.
 package com.chuckerteam.chucker.internal.support
 
 import okio.Buffer
@@ -16,6 +17,7 @@ import java.io.IOException
 internal class TeeSource(
     private val upstream: Source,
     private val sideStream: Sink,
+    private val onExhausted: () -> Unit = {},
 ) : Source {
     private val tempBuffer = Buffer()
     private var isFailure = false
@@ -27,6 +29,7 @@ internal class TeeSource(
         val bytesRead = upstream.read(sink, byteCount)
 
         if (bytesRead == -1L) {
+            onExhausted()
             safeCloseSideStream()
             return -1L
         }

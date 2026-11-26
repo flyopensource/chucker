@@ -1,3 +1,4 @@
+// Fork: clipboard export and opt-in LAN viewer changes.
 package com.chuckerteam.chucker.internal.data.repository
 
 import androidx.lifecycle.LiveData
@@ -48,6 +49,13 @@ internal class HttpTransactionDatabaseRepository(
     override suspend fun deleteOldTransactions(threshold: Long) {
         transactionDao.deleteBefore(threshold)
     }
+
+    override fun getRecentTransactions(limit: Int): Pair<Long, List<HttpTransaction>> =
+        database.runInTransaction(
+            java.util.concurrent.Callable {
+                transactionDao.count() to transactionDao.getRecent(limit)
+            },
+        )
 
     override suspend fun getAllTransactions(): List<HttpTransaction> = transactionDao.getAll()
 

@@ -8,6 +8,11 @@ public final class com/chuckerteam/chucker/api/Chucker {
 	public static final fun dismissNotifications (Landroid/content/Context;)V
 	public static final fun getLaunchIntent (Landroid/content/Context;)Landroid/content/Intent;
 	public final fun isOp ()Z
+	public static final fun startWebServer (Landroid/content/Context;)Z
+	public static final fun startWebServer (Landroid/content/Context;I)Z
+	public static synthetic fun startWebServer$default (Landroid/content/Context;IILjava/lang/Object;)Z
+	public static final fun stopWebServer ()V
+	public static final fun webServerStatus ()Lcom/chuckerteam/chucker/api/WebServerStatus;
 }
 
 public final class com/chuckerteam/chucker/api/ChuckerCollector {
@@ -67,5 +72,20 @@ public final class com/chuckerteam/chucker/api/RetentionManager$Period : java/la
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/chuckerteam/chucker/api/RetentionManager$Period;
 	public static fun values ()[Lcom/chuckerteam/chucker/api/RetentionManager$Period;
+}
+
+public final class com/chuckerteam/chucker/api/WebServerStatus {
+	public fun <init> (ZLjava/util/List;Ljava/lang/String;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (ZLjava/util/List;Ljava/lang/String;)Lcom/chuckerteam/chucker/api/WebServerStatus;
+	public static synthetic fun copy$default (Lcom/chuckerteam/chucker/api/WebServerStatus;ZLjava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lcom/chuckerteam/chucker/api/WebServerStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddresses ()Ljava/util/List;
+	public final fun getError ()Ljava/lang/String;
+	public final fun getRunning ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 

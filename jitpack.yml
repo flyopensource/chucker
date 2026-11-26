@@ -1,0 +1,4 @@
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :library:publishReleasePublicationToMavenLocal :library-no-op:publishReleasePublicationToMavenLocal --no-daemon

@@ -85,6 +85,8 @@ internal class ResponseProcessor(
     ): Response {
         val responseBody = response.body
         if (!response.hasBody() || responseBody == null) {
+            transaction.responseBodyTruncated = false
+            transaction.responsePayloadSize = 0
             collector.onResponseReceived(transaction)
             return response
         }
@@ -92,13 +94,14 @@ internal class ResponseProcessor(
         val contentType = responseBody.contentType()
         val contentLength = responseBody.contentLength()
 
+        val callback = ResponseReportingSinkCallback(response, transaction)
         val sideStream =
             ReportingSink(
                 createTempTransactionFile(),
-                ResponseReportingSinkCallback(response, transaction),
+                callback,
                 maxContentLength,
             )
-        var upstream: Source = TeeSource(responseBody.source(), sideStream)
+        var upstream: Source = TeeSource(responseBody.source(), sideStream) { callback.exhausted = true }
         if (alwaysReadResponseBody) upstream = DepletingSource(upstream)
 
         return response
@@ -156,10 +159,16 @@ internal class ResponseProcessor(
         private val response: Response,
         private val transaction: HttpTransaction,
     ) : ReportingSink.Callback {
+        var exhausted = false
+
         override fun onClosed(
             file: File?,
             sourceByteCount: Long,
         ) {
+            // Fork: record limits and early closure separately from an empty response.
+            val declaredSize = response.body?.contentLength() ?: -1L
+            transaction.responseBodyTruncated = sourceByteCount > maxContentLength ||
+                (!exhausted && (declaredSize < 0 || sourceByteCount < declaredSize))
             file?.readResponsePayload()?.let { payload ->
                 processPayload(response, payload, transaction)
             }

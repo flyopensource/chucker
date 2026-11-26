@@ -1,3 +1,4 @@
+// Fork: clipboard export and opt-in LAN viewer changes.
 package com.chuckerteam.chucker.internal.data.room
 
 import androidx.lifecycle.LiveData
@@ -45,6 +46,12 @@ internal interface HttpTransactionDao {
 
     @Query("DELETE FROM transactions WHERE requestDate <= :threshold")
     suspend fun deleteBefore(threshold: Long): Int
+
+    @Query("SELECT * FROM transactions ORDER BY requestDate DESC, id DESC LIMIT :limit")
+    fun getRecent(limit: Int): List<HttpTransaction>
+
+    @Query("SELECT COUNT(*) FROM transactions")
+    fun count(): Long
 
     @Query("SELECT * FROM transactions")
     suspend fun getAll(): List<HttpTransaction>
