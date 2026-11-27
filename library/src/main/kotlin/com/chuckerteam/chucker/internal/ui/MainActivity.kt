@@ -1,6 +1,7 @@
 package com.chuckerteam.chucker.internal.ui
 
 import android.Manifest
+import android.app.ActivityManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -11,12 +12,14 @@ import android.text.method.LinkMovementMethod
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
+import androidx.core.content.getSystemService
 import androidx.core.view.MenuCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -107,6 +110,7 @@ internal class MainActivity :
             setContentView(root)
             applyInsets()
             setSupportActionBar(toolbar)
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
             toolbar.subtitle = applicationName
 
             tutorialLink.movementMethod = LinkMovementMethod.getInstance()
@@ -122,6 +126,8 @@ internal class MainActivity :
             }
         }
 
+        onBackPressedDispatcher.addCallback(this) { returnToApp() }
+
         viewModel.transactions.observe(
             this,
         ) { transactionTuples ->
@@ -136,6 +142,21 @@ internal class MainActivity :
         viewModel.isItemSelected.observe(this) { isSelected ->
             transactionsAdapter.setSelectionMode(isSelected)
         }
+    }
+
+    private fun returnToApp() {
+        val appTask =
+            getSystemService<ActivityManager>()?.appTasks?.firstOrNull { task ->
+                val component = task.taskInfo.baseIntent.component
+                component?.packageName == packageName &&
+                    !component.className.startsWith("com.chuckerteam.chucker.")
+            }
+        if (appTask != null) {
+            appTask.moveToFront()
+        } else {
+            packageManager.getLaunchIntentForPackage(packageName)?.let(::startActivity)
+        }
+        finish()
     }
 
     private fun applyInsets() {
@@ -201,6 +222,11 @@ internal class MainActivity :
     @Suppress("LongMethod")
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            android.R.id.home -> {
+                returnToApp()
+                true
+            }
+
             R.id.web_server_port -> {
                 showWebServerPortDialog()
                 true

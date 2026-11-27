@@ -1,10 +1,12 @@
 # flyopensource Chucker 改造与接入
 
-更新日期：2026-11-26
+更新日期：2026-11-27
 
-基于官方 4.4.0（`0e3061a58924119f90f777b5a2e9df3a87c503a7`）。原有包名保留，发布坐标改为 `com.github.flyopensource.chucker`，版本为 `4.4.0-fly.2`。
+基于官方 4.4.0（`0e3061a58924119f90f777b5a2e9df3a87c503a7`）。原有包名保留，发布坐标改为 `com.github.flyopensource.chucker`，版本为 `4.4.0-fly.3`。
 
 ## 功能
+
+- 请求列表左上角增加返回箭头；箭头和系统返回键优先恢复业务 App 的已有任务，无原任务时打开业务 App 启动页，避免退出后只回到系统桌面。
 
 - 修复原来的“分享为 cURL”：完整引用 URL、方法、请求头和正文，多参数 URL 中的 `&` 不会被 shell 解释为命令分隔符。
 - 请求详情菜单新增“复制 cURL”“复制响应结果”“复制 cURL＋响应结果”。复制操作直接写入手机剪贴板；原有分享仍使用系统分享选择器。
@@ -17,7 +19,7 @@
 
 ## 接入
 
-通过 JitPack 使用版本标签 `4.4.0-fly.2`。仓库中的 `jitpack.yml` 指定 JDK 21，仅发布 `library` 与 `library-no-op` 两个模块。
+通过 JitPack 使用版本标签 `4.4.0-fly.3`。仓库中的 `jitpack.yml` 指定 JDK 21，仅发布 `library` 与 `library-no-op` 两个模块。
 
 在 `settings.gradle.kts` 的依赖仓库中加入：
 
@@ -33,8 +35,8 @@ exclusiveContent {
 业务项目使用以下坐标，且不要同时引入官方坐标：
 
 ```kotlin
-debugImplementation("com.github.flyopensource.chucker:library:4.4.0-fly.2")
-"alphaImplementation"("com.github.flyopensource.chucker:library:4.4.0-fly.2")
+debugImplementation("com.github.flyopensource.chucker:library:4.4.0-fly.3")
+"alphaImplementation"("com.github.flyopensource.chucker:library:4.4.0-fly.3")
 ```
 
 release 可保持不引入抓包库。如果共享代码直接调用 Chucker API，可按上游机制使用同版本 `library-no-op`；该产物没有 HTTP 服务依赖或网页资源。
@@ -91,7 +93,7 @@ NODE_PATH="$CHUCKER_WEB_TEST_DIR/node_modules" node scripts/test-lan-viewer.cjs
   :library-no-op:publishReleasePublicationToMavenLocal
 ```
 
-仅本地消费时，可为该 group 配置受限的 mavenLocal 仓库。公开分发使用明确的版本标签；可在 [JitPack](https://jitpack.io/#flyopensource/chucker/4.4.0-fly.2) 查看远程构建状态，不将本地构建结果视为远程发布验证。
+仅本地消费时，可为该 group 配置受限的 mavenLocal 仓库。公开分发使用明确的版本标签；可在 [JitPack](https://jitpack.io/#flyopensource/chucker/4.4.0-fly.3) 查看远程构建状态，不将本地构建结果视为远程发布验证。
 
 ## 验证范围
 
