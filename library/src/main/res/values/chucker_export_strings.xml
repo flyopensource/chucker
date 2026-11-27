@@ -13,4 +13,11 @@
     <string name="chucker_export_body_missing">[Response body not captured as text]</string>
     <string name="chucker_export_body_truncated">[Response body is truncated or was not fully consumed]</string>
     <string name="chucker_export_body_unknown">[Completeness of this older response body is unknown]</string>
+    <string name="chucker_web_server_port">HTTP server port</string>
+    <string name="chucker_web_port_hint">Port (1–65535)</string>
+    <string name="chucker_web_port_description">Default: 8081. Saving restarts a running server. When capture is off, only the setting is saved.</string>
+    <string name="chucker_web_port_invalid">Enter a port from 1 to 65535</string>
+    <string name="chucker_web_port_failed">Could not start the HTTP server: %1$s. Try another port. Capture remains available.</string>
+    <string name="chucker_web_port_saved">HTTP port saved</string>
+    <string name="chucker_web_port_save">Save</string>
 </resources>

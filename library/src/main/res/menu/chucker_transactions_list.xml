@@ -38,4 +38,5 @@
         android:icon="@drawable/chucker_ic_delete_white"
         android:title="@string/chucker_clear"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/web_server_port" android:title="@string/chucker_web_server_port" app:showAsAction="never" />
 </menu>

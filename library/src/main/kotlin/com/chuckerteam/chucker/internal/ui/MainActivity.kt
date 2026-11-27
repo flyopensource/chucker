@@ -201,6 +201,11 @@ internal class MainActivity :
     @Suppress("LongMethod")
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.web_server_port -> {
+                showWebServerPortDialog()
+                true
+            }
+
             R.id.clear -> {
                 showDialog(
                     getClearDialogData(),

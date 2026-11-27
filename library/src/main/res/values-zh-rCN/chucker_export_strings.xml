@@ -13,4 +13,11 @@
     <string name="chucker_export_body_missing">[响应正文未采集为文本]</string>
     <string name="chucker_export_body_truncated">[响应正文已截断或未完整读取]</string>
     <string name="chucker_export_body_unknown">[旧记录的响应正文完整性未知]</string>
+    <string name="chucker_web_server_port">HTTP 服务端口</string>
+    <string name="chucker_web_port_hint">端口（1–65535）</string>
+    <string name="chucker_web_port_description">默认 8081。保存后重启正在运行的服务；抓包关闭时仅保存设置。</string>
+    <string name="chucker_web_port_invalid">请输入 1 到 65535 之间的端口</string>
+    <string name="chucker_web_port_failed">HTTP 服务启动失败：%1$s。请更换端口，接口抓包仍可使用。</string>
+    <string name="chucker_web_port_saved">HTTP 端口已保存</string>
+    <string name="chucker_web_port_save">保存</string>
 </resources>

@@ -2,6 +2,7 @@
 package com.chuckerteam.chucker.internal.support
 
 import android.content.Context
+import androidx.core.content.edit
 import com.chuckerteam.chucker.api.WebServerStatus
 import com.chuckerteam.chucker.internal.data.repository.RepositoryProvider
 import java.io.IOException
@@ -11,6 +12,26 @@ internal object LanWebServer {
     private const val RECENT_LIMIT = 50
     private var server: CaptureHttpServer? = null
     private var error: String? = null
+
+    fun configuredPort(context: Context): Int =
+        context.applicationContext
+            .getSharedPreferences("chucker_web_server", Context.MODE_PRIVATE)
+            .getInt("port", CaptureHttpServer.PORT)
+
+    @Synchronized
+    fun setPort(
+        context: Context,
+        port: Int,
+    ): Boolean {
+        require(port in 1..MAX_PORT) { "Invalid HTTP port" }
+        context.applicationContext
+            .getSharedPreferences("chucker_web_server", Context.MODE_PRIVATE)
+            .edit { putInt("port", port) }
+        if (server == null && error == null) return true
+        if (server?.listeningPort == port) return true
+        stop()
+        return start(context, port)
+    }
 
     @Synchronized
     fun start(

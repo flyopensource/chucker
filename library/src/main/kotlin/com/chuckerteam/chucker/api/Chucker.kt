@@ -19,12 +19,12 @@ import com.chuckerteam.chucker.internal.ui.MainActivity
  * Chucker methods and utilities to interact with the library.
  */
 public object Chucker {
-    /** Start the LAN viewer explicitly. Call only while capture is enabled. No background service is created. */
+    /** Start explicitly using the saved port (8081 initially), or override it for this session. */
     @JvmStatic
     @JvmOverloads
     public fun startWebServer(
         context: Context,
-        port: Int = 8081,
+        port: Int = LanWebServer.configuredPort(context),
     ): Boolean = LanWebServer.start(context, port)
 
     /** Close the listening socket without deleting captured transactions. */
